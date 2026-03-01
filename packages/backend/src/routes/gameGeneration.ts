@@ -18,7 +18,11 @@ router.post(
         throw new AppError('Game concept is required', 400);
       }
 
-      logger.info('Game generation request received', { concept });
+      if (concept.trim().length === 0) {
+        throw new AppError('Game concept cannot be empty', 400);
+      }
+
+      logger.info('Game generation request received', { concept: concept.substring(0, 100) });
 
       const agent = getGameDesignerAgent();
       const response = await agent.generateGame({
@@ -27,8 +31,17 @@ router.post(
         targetAudience,
       });
 
+      // Check if generation failed
+      if (response.status === 'failed') {
+        logger.error('Game generation failed', { gameId: response.id, error: response.error });
+        return res.status(500).json({
+          error: response.error || 'Game generation failed',
+          gameId: response.id,
+        });
+      }
+
       res.status(200).json({
-        message: 'Game generation started',
+        message: 'Game generated successfully',
         game: response,
       });
     } catch (error) {

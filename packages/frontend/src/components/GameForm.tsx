@@ -8,8 +8,6 @@ interface GameFormProps {
 
 const GameForm: React.FC<GameFormProps> = ({ onGameCreated }) => {
   const [concept, setConcept] = useState('')
-  const [gameType, setGameType] = useState('')
-  const [targetAudience, setTargetAudience] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -29,15 +27,11 @@ const GameForm: React.FC<GameFormProps> = ({ onGameCreated }) => {
     try {
       const response = await axios.post('/api/games/generate', {
         concept: concept.trim(),
-        gameType: gameType || undefined,
-        targetAudience: targetAudience || undefined,
       })
 
       const gameId = response.data.game.id
       setSuccess(`Game generation started! ID: ${gameId}`)
       setConcept('')
-      setGameType('')
-      setTargetAudience('')
 
       // Notify parent
       onGameCreated(gameId)
@@ -60,47 +54,18 @@ const GameForm: React.FC<GameFormProps> = ({ onGameCreated }) => {
       {success && <div className="success-message">{success}</div>}
 
       <div className="form-group">
-        <label htmlFor="concept">Game Concept *</label>
+        <label htmlFor="concept">Game Concept</label>
         <textarea
           id="concept"
           value={concept}
           onChange={(e) => setConcept(e.target.value)}
-          placeholder="Example: A physics-based puzzle game where you solve block puzzles for crypto rewards..."
-          rows={4}
+          placeholder="Describe your game idea...&#10;Example: A puzzle game where players match colored blocks to earn blockchain tokens"
+          rows={5}
           disabled={loading}
         />
         <p className="help-text">
-          Describe your game idea in detail. Include mechanics, theme, and gameplay style.
+          Type your game concept. Be creative! What kind of game would you like to create?
         </p>
-      </div>
-
-      <div className="form-group">
-        <label htmlFor="gameType">Game Type (Optional)</label>
-        <select
-          id="gameType"
-          value={gameType}
-          onChange={(e) => setGameType(e.target.value)}
-          disabled={loading}
-        >
-          <option value="">Select a type...</option>
-          <option value="puzzle">Puzzle</option>
-          <option value="action">Action</option>
-          <option value="strategy">Strategy</option>
-          <option value="adventure">Adventure</option>
-          <option value="arcade">Arcade</option>
-        </select>
-      </div>
-
-      <div className="form-group">
-        <label htmlFor="audience">Target Audience (Optional)</label>
-        <input
-          id="audience"
-          type="text"
-          value={targetAudience}
-          onChange={(e) => setTargetAudience(e.target.value)}
-          placeholder="e.g., Kids, Teens, Adults"
-          disabled={loading}
-        />
       </div>
 
       <button type="submit" disabled={loading} className="submit-btn">
@@ -116,7 +81,7 @@ const GameForm: React.FC<GameFormProps> = ({ onGameCreated }) => {
       <div className="info-box">
         <h3>🎮 How it works:</h3>
         <ol>
-          <li>Describe your game concept</li>
+          <li>Type your game concept</li>
           <li>AI generates complete game design</li>
           <li>Smart contract is created automatically</li>
           <li>Game UI is generated and ready to play</li>

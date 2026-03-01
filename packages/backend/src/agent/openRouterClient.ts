@@ -117,7 +117,7 @@ Provide the response as valid JSON (no markdown, just raw JSON) with the followi
       {
         role: 'system',
         content:
-          'You are an expert game designer. Generate creative, balanced, and fun game designs.',
+          'You are an expert game designer. Generate creative, balanced, and fun game designs. Always respond with ONLY valid JSON, no additional text or markdown.',
       },
       {
         role: 'user',
@@ -126,19 +126,37 @@ Provide the response as valid JSON (no markdown, just raw JSON) with the followi
     ];
 
     try {
-      const response = await this.sendMessage(messages, 'meta-llama/llama-2-70b-chat');
+      const response = await this.sendMessage(messages, 'openai/gpt-3.5-turbo');
 
       // Extract JSON from response (it might contain explanation text)
       const jsonMatch = response.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
+        logger.error('Could not find JSON in game design response', { response });
         throw new Error('Could not extract JSON from game design response');
       }
 
-      const gameDesign = JSON.parse(jsonMatch[0]);
+      let gameDesign;
+      try {
+        gameDesign = JSON.parse(jsonMatch[0]);
+      } catch (parseError) {
+        logger.error('Failed to parse game design JSON', {
+          extractedText: jsonMatch[0].substring(0, 500),
+          parseError: parseError instanceof Error ? parseError.message : 'Unknown parse error'
+        });
+        throw new Error('Invalid JSON format in game design response');
+      }
+
+      if (!gameDesign.title) {
+        throw new Error('Game design missing required title field');
+      }
+
       logger.info('Game design generated successfully', { title: gameDesign.title });
       return gameDesign;
     } catch (error) {
-      logger.error('Error generating game design', { error });
+      logger.error('Error generating game design', {
+        error: error instanceof Error ? error.message : 'Unknown error',
+        concept: concept.substring(0, 100)
+      });
       throw error;
     }
   }
@@ -174,7 +192,7 @@ Provide ONLY the Solidity code, no explanation.`;
     ];
 
     try {
-      const response = await this.sendMessage(messages, 'meta-llama/llama-2-70b-chat', 3000);
+      const response = await this.sendMessage(messages, 'openai/gpt-3.5-turbo', 3000);
       logger.info('Smart contract generated successfully');
       return response;
     } catch (error) {
@@ -192,7 +210,7 @@ Genre: ${gameDesign.genre}
 Color Scheme: Recommend a color palette
 Visual Style: Technical description
 
-Provide as JSON:
+Provide as JSON ONLY (no markdown or explanation):
 {
   "colorPalette": ["#hex1", "#hex2", ...],
   "visualStyle": "ASCII art or description",
@@ -207,7 +225,7 @@ Provide as JSON:
     const messages: OpenRouterMessage[] = [
       {
         role: 'system',
-        content: 'You are an expert game artist and UI designer.',
+        content: 'You are an expert game artist and UI designer. Always respond with ONLY valid JSON, no additional text.',
       },
       {
         role: 'user',
@@ -221,14 +239,28 @@ Provide as JSON:
       // Extract JSON from response
       const jsonMatch = response.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
+        logger.error('Could not find JSON in assets response', { response });
         throw new Error('Could not extract JSON from assets response');
       }
 
-      const assets = JSON.parse(jsonMatch[0]);
+      let assets;
+      try {
+        assets = JSON.parse(jsonMatch[0]);
+      } catch (parseError) {
+        logger.error('Failed to parse assets JSON', {
+          extractedText: jsonMatch[0].substring(0, 500),
+          parseError: parseError instanceof Error ? parseError.message : 'Unknown parse error'
+        });
+        throw new Error('Invalid JSON format in assets response');
+      }
+
       logger.info('Game assets generated successfully');
       return assets;
     } catch (error) {
-      logger.error('Error generating game assets', { error });
+      logger.error('Error generating game assets', {
+        error: error instanceof Error ? error.message : 'Unknown error',
+        gameTitle: gameDesign.title
+      });
       throw error;
     }
   }
