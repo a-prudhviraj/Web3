@@ -1,0 +1,38 @@
+{
+  "name": "web3-ai-game-engine",
+  "version": "0.1.0",
+  "description": "AI-powered blockchain game generator using Open Router API",
+  "private": true,
+  "workspaces": [
+    "packages/contracts",
+    "packages/backend",
+    "packages/frontend"
+  ],
+  "scripts": {
+    "install-all": "npm install",
+    "dev": "npm run dev --workspaces",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "contracts:compile": "npm run compile -w @web3-game/contracts",
+    "contracts:deploy": "npm run deploy -w @web3-game/contracts",
+    "contracts:test": "npm run test -w @web3-game/contracts",
+    "backend:dev": "npm run dev -w @web3-game/backend",
+    "backend:build": "npm run build -w @web3-game/backend",
+    "frontend:dev": "npm run dev -w @web3-game/frontend",
+    "frontend:build": "npm run build -w @web3-game/frontend"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "web3",
+    "blockchain",
+    "game",
+    "ai",
+    "agent",
+    "open-router",
+    "ethereum"
+  ],
+  "author": "Web3 AI Game Team",
+  "license": "MIT"
+}
